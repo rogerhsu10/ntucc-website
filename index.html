@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NTU Consulting Club｜台大管理顧問社</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ===== 配色：改這裡即可整站換色 ===== */
+:root{
+  --navy:#0A1F3C;        /* 主色：深海軍藍（專業感） */
+  --navy-2:#132F57;
+  --crimson:#2E6399;     /* Logo 深藍（強調色） */
+  --crimson-2:#5AA7D6;
+  --gold:#C9A45C;        /* 點綴金（顧問感） */
+  --ink:#1B2230;
+  --muted:#6B7486;
+  --paper:#F7F5F0;
+  --line:rgba(10,31,60,.12);
+  --radius:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Inter","Noto Sans TC",-apple-system,"PingFang TC",sans-serif;color:var(--ink);background:var(--paper);overflow-x:hidden;line-height:1.7}
+a{color:inherit;text-decoration:none}
+.serif{font-family:"Playfair Display","Noto Serif TC",serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+section{position:relative;padding:120px 0}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.25em;text-transform:uppercase;color:var(--crimson);font-weight:600}
+.eyebrow::before{content:"";width:28px;height:2px;background:var(--crimson)}
+h2.title{font-size:clamp(32px,4.4vw,54px);font-weight:900;line-height:1.2;margin:14px 0 18px;color:var(--navy)}
+h2.title em{font-style:normal;background:linear-gradient(90deg,var(--crimson),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--muted);max-width:720px}
+
+/* 進度條 & 游標光暈 */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--crimson),var(--gold));z-index:999}
+#glow{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(201,164,92,.13),transparent 65%);transform:translate(-50%,-50%);z-index:1;transition:opacity .3s}
+
+/* 導覽列 */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;transition:.35s}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
+nav.scrolled{background:rgba(10,31,60,.86);backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(0,0,0,.15)}
+.logo{display:flex;align-items:center;gap:12px;color:#fff;font-weight:800;letter-spacing:.04em}
+.logo-mark{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--crimson),#1B3F68);display:grid;place-items:center;font-family:"Playfair Display",serif;font-size:17px;border:1px solid rgba(255,255,255,.25)}
+.logo small{display:block;font-weight:400;font-size:11px;opacity:.7;letter-spacing:.12em}
+.menu{display:flex;gap:30px;color:rgba(255,255,255,.85);font-size:14px}
+.menu a{position:relative;padding:4px 0}
+.menu a::after{content:"";position:absolute;left:0;bottom:-2px;width:0;height:2px;background:var(--gold);transition:.3s}
+.menu a:hover::after,.menu a.active::after{width:100%}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:999px;font-weight:600;font-size:15px;cursor:pointer;border:none;transition:transform .25s,box-shadow .25s,background .25s;font-family:inherit}
+.btn-primary{background:var(--crimson);color:#fff;box-shadow:0 10px 30px rgba(46,99,153,.35)}
+.btn-primary:hover{background:var(--crimson-2);box-shadow:0 14px 36px rgba(46,99,153,.5)}
+.btn-ghost{color:#fff;border:1px solid rgba(255,255,255,.35)}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-sm{padding:10px 20px;font-size:13px}
+
+/* Hero */
+#hero{min-height:100vh;background:radial-gradient(ellipse at 70% 20%,#1d3d6b 0%,var(--navy) 55%,#050f1f 100%);color:#fff;display:flex;align-items:center;overflow:hidden;padding:0}
+#net{position:absolute;inset:0;width:100%;height:100%}
+.hero-inner{position:relative;z-index:2;display:grid;grid-template-columns:1.25fr .75fr;gap:60px;align-items:center;width:100%}
+.hero-tag{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);font-size:13px;letter-spacing:.08em}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.hero h1{font-size:clamp(44px,6.4vw,88px);line-height:1.05;font-weight:900;margin:26px 0 22px;letter-spacing:-.01em}
+.hero h1 .serif{font-style:italic;font-weight:600;color:var(--gold)}
+.typed{color:#fff;border-right:3px solid var(--gold);padding-right:6px;animation:blink .8s step-end infinite}
+@keyframes blink{50%{border-color:transparent}}
+.hero p.sub{font-size:19px;color:rgba(255,255,255,.75);max-width:560px;margin-bottom:38px}
+.hero-cta{display:flex;gap:16px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;position:relative}
+.stat{position:relative;overflow:hidden;padding:24px 24px 22px;border-radius:var(--radius);background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);transition:transform .35s,border-color .35s,background .35s}
+.stat::before{content:"";position:absolute;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,var(--crimson-2),var(--gold));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.stats.in .stat::before{width:100%}
+.stat::after{content:"";position:absolute;right:-60px;bottom:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(201,164,92,.22),transparent 70%);transition:.5s}
+.stat:hover{transform:translateY(-6px);border-color:rgba(201,164,92,.5);background:linear-gradient(150deg,rgba(255,255,255,.13),rgba(255,255,255,.04))}
+.stat:hover::after{transform:scale(1.5)}
+.stat .st-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.stat .st-en{font:600 11px/1.4 "Inter";letter-spacing:.18em;color:var(--gold)}
+.stat .st-en em{font-style:normal;color:rgba(255,255,255,.35);margin-right:8px}
+.stat .st-ic{width:42px;height:42px;color:var(--gold);flex:none}
+.stat b.st-num{display:flex;align-items:flex-start;font:800 68px/1 "Inter";letter-spacing:-.03em;background:linear-gradient(180deg,#fff 30%,#E9D5A8);-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0 12px}
+.stat b.st-num i{font-style:normal;font-size:34px;margin:4px 0 0 4px;background:linear-gradient(180deg,var(--gold),#E9C987);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .st-lab{display:block;font-size:14px;font-weight:500;color:rgba(255,255,255,.8);padding-top:12px;border-top:1px dashed rgba(255,255,255,.16)}
+.stat:not(.big){padding:20px 18px 18px}
+.stat:not(.big) b.st-num{font-size:56px}
+.stat:not(.big) .st-ic{width:34px;height:34px}
+.stat:not(.big) .st-en{font-size:10px;letter-spacing:.12em}
+.stat:not(.big) .st-en em{display:block;margin:0 0 2px}
+.stat.big{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:center}
+.stat.big .st-top{grid-column:1/-1}
+.stat.big b.st-num{font-size:84px;margin:0}
+.stat.big .st-lab{border-top:none;border-left:1px dashed rgba(255,255,255,.2);padding:4px 0 4px 20px;font-size:16px;white-space:nowrap}
+.stat.big .st-lab small{white-space:normal}
+.stat.big .st-lab small{display:block;font-size:12.5px;color:rgba(255,255,255,.55);margin-top:6px;font-weight:400}
+/* stat mini graphics */
+.st-ic .rg{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2s .3s cubic-bezier(.2,.8,.2,1)}
+.stats.in .st-ic .rg{stroke-dashoffset:.18}
+.st-ic .sb{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.stats.in .st-ic .sb{transform:scaleY(1)}
+.st-ic .sb:nth-child(2){transition-delay:.15s}.st-ic .sb:nth-child(3){transition-delay:.3s}.st-ic .sb:nth-child(4){transition-delay:.45s}
+.st-ic .cell{opacity:.18;animation:stCell 3.2s infinite}
+@keyframes stCell{0%,100%{opacity:.18}40%,60%{opacity:1}}
+.st-ic .nd{animation:icPulse 2.4s infinite;transform-box:fill-box;transform-origin:center}
+.st-ic .ln{stroke-dasharray:4 4;animation:icFlow 1.6s linear infinite}
+.scroll-hint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:2;color:rgba(255,255,255,.6);font-size:12px;letter-spacing:.2em;text-align:center}
+.scroll-hint::after{content:"";display:block;width:1px;height:46px;margin:10px auto 0;background:linear-gradient(var(--gold),transparent);animation:drop 2s infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* 跑馬燈 */
+.marquee{background:var(--crimson);color:#fff;overflow:hidden;padding:18px 0;white-space:nowrap}
+.marquee-track{display:inline-block;animation:marq 40s linear infinite}
+.marquee span{font-size:20px;font-weight:700;margin:0 26px;letter-spacing:.05em}
+.marquee span.s{color:var(--gold);font-family:"Playfair Display";font-style:italic}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* 進場動畫 */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+/* 社團特色 */
+.features{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:60px}
+.card{background:#fff;border-radius:var(--radius);padding:34px 28px;border:1px solid var(--line);position:relative;overflow:hidden;transition:transform .2s,box-shadow .3s;transform-style:preserve-3d}
+.card:hover{box-shadow:0 30px 60px rgba(10,31,60,.12)}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(46,99,153,.08),transparent 40%);opacity:0;transition:.3s}
+.card:hover::before{opacity:1}
+.card .num{font-family:"Playfair Display";font-size:15px;color:var(--gold);font-weight:800}
+.card .ico{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;margin:16px 0 22px}
+.card h3{font-size:21px;color:var(--navy);margin-bottom:10px}
+.card p{font-size:15px;color:var(--muted)}
+
+/* 學習目標 */
+#goals{background:var(--navy);color:#fff;overflow:hidden}
+#goals h2.title{color:#fff}
+#goals .lead{color:rgba(255,255,255,.7)}
+.goals-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;margin-top:40px}
+.skill{margin-bottom:28px}
+.skill-top{display:flex;justify-content:space-between;font-size:16px;margin-bottom:10px}
+.skill-top b{font-weight:600}
+.skill-top span{color:var(--gold);font-family:"Inter";font-weight:700}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--crimson-2),var(--gold));transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+.skill small{display:block;color:rgba(255,255,255,.55);font-size:13px;margin-top:8px}
+.orbit{position:relative;aspect-ratio:1;max-width:460px;margin:auto}
+.orbit .ring{position:absolute;border:1px dashed rgba(201,164,92,.35);border-radius:50%}
+.orbit .r1{inset:0;animation:spin 40s linear infinite}
+.orbit .r2{inset:16%;animation:spin 28s linear infinite reverse}
+.orbit .core{position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--crimson-2),#163659);display:grid;place-items:center;text-align:center;box-shadow:0 0 80px rgba(90,167,214,.5)}
+.orbit .core b{font-size:22px;line-height:1.3}
+.orbit .core small{display:block;font-size:11px;letter-spacing:.2em;color:var(--gold)}
+.planet{position:absolute;padding:8px 14px;border-radius:999px;background:#fff;color:var(--navy);font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.r1 .planet{animation:spin 40s linear infinite reverse}
+.r2 .planet{animation:spin 28s linear infinite}
+
+/* 方法論 */
+.method-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:50px 0 30px}
+.tab{padding:12px 22px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600;font-size:14px;color:var(--navy);transition:.25s;font-family:inherit}
+.tab:hover{border-color:var(--crimson)}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.method-panel{display:grid;grid-template-columns:.9fr 1.1fr;gap:50px;background:#fff;border-radius:24px;padding:50px;border:1px solid var(--line);min-height:420px;box-shadow:0 20px 60px rgba(10,31,60,.06)}
+.method-panel h3{font-size:30px;color:var(--navy);margin-bottom:6px}
+.method-panel .en{font-family:"Playfair Display";font-style:italic;color:var(--crimson);font-size:17px}
+.method-panel p{color:var(--muted);margin:18px 0}
+.method-panel ul{list-style:none}
+.method-panel li{padding:10px 0 10px 30px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+.method-panel li::before{content:"→";position:absolute;left:0;color:var(--crimson);font-weight:700}
+.viz{background:var(--paper);border-radius:18px;padding:26px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.viz-hint{font-size:12px;color:var(--muted);letter-spacing:.1em;margin-bottom:14px}
+.fade-swap{animation:swap .5s ease}
+@keyframes swap{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* Issue tree */
+.tree{display:flex;align-items:center;gap:18px}
+.tree-col{display:flex;flex-direction:column;gap:12px}
+.node{padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;background:#fff;border:1.5px solid var(--navy);color:var(--navy);cursor:pointer;transition:.25s;white-space:nowrap}
+.node:hover{transform:scale(1.04)}
+.node.root{background:var(--navy);color:#fff;font-size:15px;padding:16px 18px}
+.node.l2{border-color:var(--crimson);color:var(--crimson)}
+.node.l3{border-color:var(--gold);color:#7a5b20;font-weight:500;opacity:0;transform:translateX(-10px);pointer-events:none}
+.node.l3.show{opacity:1;transform:none;pointer-events:auto}
+.node.hot{background:var(--crimson);color:#fff}
+/* Pyramid */
+.pyr{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pyr div{color:#fff;text-align:center;padding:14px;border-radius:8px;font-size:14px;font-weight:600;transition:.4s}
+.pyr div:hover{transform:scale(1.05)}
+/* MECE */
+.mece{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mece div{padding:22px;border-radius:12px;color:#fff;font-weight:600;text-align:center;font-size:14px}
+/* Hypothesis loop */
+.loop{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;counter-reset:s}
+.loop div{background:#fff;border-radius:12px;padding:18px;border-left:4px solid var(--crimson);font-size:14px;counter-increment:s;position:relative}
+.loop div::before{content:"0" counter(s);font-family:"Playfair Display";color:var(--gold);font-weight:800;display:block}
+.loop div.active{background:var(--navy);color:#fff}
+
+/* 課程時間軸 */
+#course{background:linear-gradient(180deg,var(--paper),#ECE8DF)}
+.timeline{position:relative;margin-top:70px}
+.timeline::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line)}
+.timeline .fill{position:absolute;left:50%;top:0;width:2px;background:linear-gradient(var(--crimson),var(--gold));height:0;transition:height .2s linear}
+.tl{display:grid;grid-template-columns:1fr 80px 1fr;align-items:start;margin-bottom:50px}
+.tl .box{background:#fff;border-radius:var(--radius);padding:28px 30px;border:1px solid var(--line);box-shadow:0 14px 40px rgba(10,31,60,.06);cursor:pointer;transition:.3s}
+.tl .box:hover{border-color:var(--crimson)}
+.tl:nth-child(odd) .box{grid-column:1}
+.tl:nth-child(even) .box{grid-column:3}
+.tl .pin{grid-column:2;grid-row:1;justify-self:center;width:54px;height:54px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-family:"Playfair Display";font-weight:800;border:4px solid var(--paper);position:relative;z-index:2}
+.tl .phase{font-size:12px;letter-spacing:.2em;color:var(--crimson);font-weight:700}
+.tl h3{font-size:22px;color:var(--navy);margin:4px 0 8px}
+.tl p{color:var(--muted);font-size:15px}
+.tl .more{max-height:0;overflow:hidden;transition:max-height .5s ease}
+.tl .box.open .more{max-height:300px}
+.tl .more ul{margin-top:14px;padding-left:18px;font-size:14px;color:var(--ink)}
+.tl .more li{margin:4px 0}
+.tl .toggle{font-size:13px;color:var(--crimson);font-weight:600;margin-top:10px;display:inline-block}
+.chip{display:inline-block;font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(10,31,60,.06);color:var(--navy);margin:10px 6px 0 0}
+
+/* 專案 */
+.proj-flow{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:60px 0 70px;position:relative}
+.step{text-align:center;padding:0 10px;position:relative}
+.step .circ{width:74px;height:74px;margin:0 auto 16px;border-radius:50%;background:#fff;border:2px solid var(--navy);display:grid;place-items:center;font-size:28px;position:relative;z-index:2;transition:.3s}
+.step:hover .circ{background:var(--navy);transform:translateY(-6px)}
+.step::after{content:"";position:absolute;top:37px;left:calc(50% + 37px);right:calc(-50% + 37px);height:2px;background:repeating-linear-gradient(90deg,var(--crimson) 0 8px,transparent 8px 14px)}
+.step:last-child::after{display:none}
+.step h4{color:var(--navy);font-size:17px}
+.step p{font-size:13px;color:var(--muted)}
+.flip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.flip{perspective:1200px;height:330px;cursor:pointer}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip:hover .flip-in,.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:var(--radius);padding:32px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
+.front{color:#fff;justify-content:flex-end}
+.front .tag{position:absolute;top:28px;left:32px;font-size:12px;letter-spacing:.2em;padding:6px 12px;border:1px solid rgba(255,255,255,.4);border-radius:99px}
+.front .big{position:absolute;top:18px;right:26px;font-family:"Playfair Display";font-size:84px;opacity:.15;font-weight:800}
+.front h3{font-size:25px;line-height:1.35}
+.front small{opacity:.75;margin-top:8px}
+.back{background:#fff;border:1px solid var(--line);transform:rotateY(180deg)}
+.back h4{color:var(--crimson);font-size:13px;letter-spacing:.15em;margin-bottom:10px}
+.back p{font-size:14px;color:var(--ink);margin-bottom:14px}
+.back .kpi{display:flex;gap:14px;margin-top:auto}
+.back .kpi div{flex:1;background:var(--paper);border-radius:12px;padding:12px;text-align:center}
+.back .kpi b{display:block;font-size:22px;color:var(--navy)}
+.back .kpi span{font-size:11px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:18px;text-align:center}
+
+/* 估算挑戰 */
+#sizing{background:var(--navy);color:#fff}
+#sizing h2.title{color:#fff}
+#sizing .lead{color:rgba(255,255,255,.7)}
+.sizing-box{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:50px;align-items:center}
+.slider-row{margin-bottom:26px}
+.slider-row label{display:flex;justify-content:space-between;font-size:15px;margin-bottom:10px}
+.slider-row label b{color:var(--gold);font-family:"Inter"}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.15);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--gold);cursor:pointer;box-shadow:0 0 0 6px rgba(201,164,92,.25)}
+.equation{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:40px;text-align:center}
+.equation .eq-line{font-size:15px;color:rgba(255,255,255,.65);line-height:2.2}
+.equation .eq-line b{color:#fff;background:rgba(255,255,255,.08);padding:4px 10px;border-radius:8px;margin:0 2px}
+.equation .result{font-size:64px;font-weight:800;font-family:"Inter";margin:20px 0 4px;background:linear-gradient(90deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.equation .unit{color:rgba(255,255,255,.6)}
+.equation .tip{margin-top:22px;font-size:14px;color:var(--gold);border-top:1px dashed rgba(255,255,255,.2);padding-top:18px}
+
+/* 測驗 */
+#quiz{background:radial-gradient(ellipse at top,#fff,var(--paper))}
+.quiz-shell{max-width:860px;margin:50px auto 0;background:#fff;border-radius:28px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(10,31,60,.1);overflow:hidden}
+.quiz-head{background:var(--navy);color:#fff;padding:22px 36px;display:flex;justify-content:space-between;align-items:center}
+.quiz-head b{font-size:14px;letter-spacing:.15em}
+.qbar{height:4px;background:rgba(255,255,255,.15);flex:1;margin:0 24px;border-radius:99px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--gold);width:0;transition:width .5s}
+.quiz-body{padding:44px 48px;min-height:440px}
+.q-start{text-align:center;padding:20px 0}
+.q-start .big-ico{font-size:64px;margin-bottom:10px;display:inline-block;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.q-start h3{font-size:30px;color:var(--navy);margin-bottom:10px}
+.q-start p{color:var(--muted);margin-bottom:30px}
+.q-num{font-family:"Playfair Display";color:var(--crimson);font-size:15px;font-weight:800}
+.q-text{font-size:24px;color:var(--navy);font-weight:700;margin:8px 0 28px;line-height:1.45}
+.opts{display:grid;gap:12px}
+.opt{text-align:left;padding:18px 22px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:16px;cursor:pointer;transition:.2s;display:flex;gap:16px;align-items:center;font-family:inherit;color:var(--ink)}
+.opt:hover{border-color:var(--navy);transform:translateX(6px);background:#fafbfd}
+.opt .k{flex:none;width:32px;height:32px;border-radius:8px;background:var(--paper);display:grid;place-items:center;font-weight:800;color:var(--navy);font-family:"Inter"}
+.opt.pick{border-color:var(--crimson);background:rgba(46,99,153,.05)}
+.opt.pick .k{background:var(--crimson);color:#fff}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+.persona{font-size:13px;letter-spacing:.2em;color:var(--crimson);font-weight:700}
+.persona-name{font-size:34px;color:var(--navy);font-weight:900;margin:6px 0}
+.fit{display:flex;align-items:baseline;gap:8px;margin:10px 0 16px}
+.fit b{font-size:56px;font-family:"Inter";font-weight:800;color:var(--crimson);line-height:1}
+.fit span{color:var(--muted)}
+.result-grid p{color:var(--muted);font-size:15px;margin-bottom:14px}
+.advice{background:var(--paper);border-radius:14px;padding:16px 18px;font-size:14px;border-left:4px solid var(--gold)}
+#radar text{font-size:12px;fill:var(--navy);font-weight:600;font-family:"Noto Sans TC",sans-serif}
+.q-actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.btn-outline{border:1.5px solid var(--navy);color:var(--navy);background:#fff}
+.btn-outline:hover{background:var(--navy);color:#fff}
+
+/* 招募 */
+#join{background:radial-gradient(ellipse at 85% 15%,rgba(93,167,211,.35),transparent 55%),radial-gradient(ellipse at 10% 100%,rgba(93,167,211,.18),transparent 50%),linear-gradient(140deg,#24507F 0%,#173A63 50%,var(--navy) 100%);color:#fff;overflow:hidden}
+#join h2.title{color:#fff}
+#join .eyebrow{color:var(--gold)}#join .eyebrow::before{background:var(--gold)}
+.join-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:start;margin-top:30px}
+.join-steps{display:grid;gap:14px}
+.js{display:flex;gap:20px;align-items:center;padding:22px 24px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);transition:.3s}
+.js:hover{background:rgba(255,255,255,.14);transform:translateX(8px)}
+.js b{font-family:"Playfair Display";font-size:30px;color:var(--gold);min-width:44px}
+.js h4{font-size:18px}
+.js p{font-size:14px;opacity:.75}
+.faq{background:#fff;color:var(--ink);border-radius:22px;padding:14px 30px}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item:last-child{border:none}
+.faq-q{padding:20px 0;font-weight:700;color:var(--navy);cursor:pointer;display:flex;justify-content:space-between;gap:12px}
+.faq-q::after{content:"+";font-size:22px;color:var(--crimson);transition:.3s;line-height:1}
+.faq-item.open .faq-q::after{transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s;color:var(--muted);font-size:15px}
+.faq-item.open .faq-a{max-height:200px;padding-bottom:20px}
+.big-quote{font-family:"Playfair Display";font-style:italic;font-size:clamp(26px,3vw,38px);line-height:1.4;margin:10px 0 36px;opacity:.95}
+
+footer{background:#050f1f;color:rgba(255,255,255,.55);padding:50px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+footer .soc{display:flex;gap:12px}
+footer .soc a{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;transition:.3s;color:#fff;font-size:13px;font-weight:700}
+footer .soc a:hover{background:var(--crimson);border-color:var(--crimson)}
+
+
+/* ===== 自製動態小圖 ===== */
+.ico svg{width:36px;height:36px;overflow:visible}
+.step .circ{color:var(--navy)} .step:hover .circ{color:#fff}
+.step .circ svg{width:38px;height:38px;overflow:visible}
+.ic-grow{transform-box:fill-box;transform-origin:bottom;animation:icGrow 2.8s ease-in-out infinite}
+@keyframes icGrow{0%,100%{transform:scaleY(.25)}35%,75%{transform:scaleY(1)}}
+.ic-draw{stroke-dasharray:90;stroke-dashoffset:90;animation:icDraw 3s ease-in-out infinite}
+@keyframes icDraw{0%{stroke-dashoffset:90}45%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.ic-win{animation:icWin 2.4s ease-in-out infinite}
+@keyframes icWin{0%,100%{opacity:.2}50%{opacity:1}}
+.ic-flow{animation:icFlow 1s linear infinite}
+@keyframes icFlow{to{stroke-dashoffset:-12}}
+.ic-ping{transform-box:fill-box;transform-origin:center;animation:icPing 2s ease-out infinite}
+@keyframes icPing{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+.ic-spin{transform-origin:20px 20px;animation:spin 9s linear infinite}
+.ic-pulse{transform-box:fill-box;transform-origin:center;animation:icPulse 1.6s ease-in-out infinite}
+@keyframes icPulse{50%{transform:scale(1.6)}}
+.ic-scan{animation:icScan 3s ease-in-out infinite}
+@keyframes icScan{0%,100%{transform:translateX(-7px)}50%{transform:translateX(5px)}}
+.ic-ray{animation:icWin 1.6s ease-in-out infinite}
+.ic-bulb{animation:icBulb 1.6s ease-in-out infinite}
+@keyframes icBulb{50%{fill:rgba(201,164,92,.45)}}
+.card:hover .ico{transform:scale(1.08) rotate(-4deg)} .ico{transition:transform .35s}
+
+/* ===== 背景淡化裝飾層 ===== */
+section>.wrap{position:relative;z-index:2}
+.bg-deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(10,31,60,.10) 1px,transparent 1.3px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse at var(--dx,80%) var(--dy,30%),#000 0%,transparent 60%);mask-image:radial-gradient(ellipse at var(--dx,80%) var(--dy,30%),#000 0%,transparent 60%)}
+.dark .bg-dots{background-image:linear-gradient(rgba(201,164,92,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(201,164,92,.07) 1px,transparent 1px);background-size:64px 64px}
+.watermark{position:absolute;font-family:"Playfair Display",serif;font-weight:800;font-size:clamp(120px,19vw,290px);line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(10,31,60,.075);white-space:nowrap;will-change:transform;letter-spacing:-.02em}
+.dark .watermark{-webkit-text-stroke:1.5px rgba(255,255,255,.07)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.16;animation:blobMove 20s ease-in-out infinite alternate}
+.dark .blob{opacity:.22}
+@keyframes blobMove{0%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,-40px) scale(1.15)}100%{transform:translate(-40px,50px) scale(.95)}}
+.doodle{position:absolute;color:var(--navy);opacity:.11;will-change:transform}
+.dark .doodle{color:var(--gold);opacity:.16}
+#join .doodle{color:#fff;opacity:.13}
+.doodle>div{animation:floaty 10s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-16px) rotate(calc(var(--r,0deg) + 3deg))}}
+.doodle svg{width:100%;height:auto;display:block;overflow:visible}
+.doodle .dd{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s cubic-bezier(.3,.6,.2,1)}
+.doodle.drawn .dd{stroke-dashoffset:0}
+.doodle .df{opacity:0;transition:opacity 1s 1.6s}
+.doodle.drawn .df{opacity:1}
+.doodle.sym{font-family:"Playfair Display",serif;font-weight:800;font-style:italic;line-height:1}
+@media(max-width:960px){.doodle{opacity:.07}.doodle.hide-m{display:none}.watermark{font-size:110px}}
+@media(prefers-reduced-motion:reduce){.doodle>div,.blob{animation:none}}
+.logo-mark{width:42px;height:42px;border-radius:11px;background:#fff;display:grid;place-items:center;border:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.logo-mark .cc-mark{width:34px;height:34px}
+.cc-mark .a1,.cc-mark .a2{transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-origin:50% 50%;transform-box:view-box}
+.logo:hover .cc-mark .a1{transform:translate(-3px,3px)}.logo:hover .cc-mark .a2{transform:translate(3px,-3px)}
+.cc-mark .x{transform-box:fill-box;transform-origin:center;transition:transform .6s}
+.logo:hover .cc-mark .x{transform:rotate(90deg)}
+/* big animated logo */
+.cc-big{position:absolute;pointer-events:none;z-index:1}
+.cc-big .a1,.cc-big .a2{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s cubic-bezier(.6,.1,.2,1)}
+.cc-big .a2{transition-delay:.35s}
+.cc-big .x{opacity:0;transform:scale(.3) rotate(-90deg);transition:opacity .6s 1.3s,transform .8s 1.3s cubic-bezier(.3,1.6,.5,1)}
+.cc-big.drawn .a1,.cc-big.drawn .a2{stroke-dashoffset:0}
+.cc-big.drawn .x{opacity:1;transform:none}
+.cc-big .spin{transform-origin:50% 50%;transform-box:view-box;animation:ccFloat 14s ease-in-out infinite}
+@keyframes ccFloat{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg) translateY(-6px)}}
+#join .cc-big{right:8%;top:0;width:min(320px,28vw);opacity:.4}
+#about .cc-big{left:-6%;bottom:-10%;width:380px;opacity:.07}
+.logo-lockup{display:flex;align-items:center;gap:18px;margin-bottom:26px}
+.logo-lockup .tile{width:72px;height:72px;border-radius:18px;background:#fff;display:grid;place-items:center;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+.logo-lockup .tile svg{width:58px;height:58px}
+.logo-lockup span{font-family:"Playfair Display",serif;font-size:15px;line-height:1.35;color:rgba(255,255,255,.85);letter-spacing:.04em}
+/* RWD */
+@media(max-width:960px){
+  .menu{display:none}
+  .hero-inner,.goals-grid,.method-panel,.sizing-box,.result-grid,.join-grid{grid-template-columns:1fr}
+  .features{grid-template-columns:1fr 1fr}
+  .flip-grid{grid-template-columns:1fr}
+  .proj-flow{grid-template-columns:1fr 1fr;gap:30px}
+  .step::after{display:none}
+  .timeline::before,.timeline .fill{left:27px}
+  .tl{grid-template-columns:54px 1fr;gap:18px}
+  .tl .pin{grid-column:1}
+  .tl:nth-child(odd) .box,.tl:nth-child(even) .box{grid-column:2}
+  .method-panel{padding:28px}
+  .quiz-body{padding:30px 24px}
+  .tree{transform:scale(.85);transform-origin:left}
+}
+@media(max-width:560px){.features{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.stat.big b.st-num{font-size:64px}.stat:not(.big) b.st-num{font-size:40px}.stat:not(.big) .st-ic{display:none}.stat.big{grid-template-columns:1fr}.stat.big .st-lab{border-left:none;padding:10px 0 0;border-top:1px dashed rgba(255,255,255,.2)}}
+</style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke-linecap='round' stroke-width='7'><path class='a1' pathLength='1' d='M50.8 68.8A20 20 0 1 1 42 44.7' stroke='%2324507F'/><path class='a2' pathLength='1' d='M51.1 29.8A18 18 0 1 1 59 51.6' stroke='%235DA7D3'/><path class='x' d='M43 41L55 55M55 41L43 55' stroke='%236B6B6B' stroke-width='5.6'/></svg>">
+</head>
+<body>
+<div id="progress"></div>
+<div id="glow"></div>
+
+<!-- ===== 導覽列 ===== -->
+<nav id="nav">
+  <div class="wrap">
+    <a href="#hero" class="logo"><div class="logo-mark"><svg class="cc-mark " viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-width="7"><path class="a1" pathLength="1" d="M50.8 68.8A20 20 0 1 1 42 44.7" stroke="#24507F"/><path class="a2" pathLength="1" d="M51.1 29.8A18 18 0 1 1 59 51.6" stroke="#5DA7D3"/><path class="x" d="M43 41L55 55M55 41L43 55" stroke="#6B6B6B" stroke-width="5.6"/></svg></div><div>NTU Consulting Club<small>台大管理顧問社</small></div></a>
+    <div class="menu">
+      <a href="#about">社團特色</a><a href="#goals">學習目標</a><a href="#method">方法論</a><a href="#course">課程</a><a href="#project">專案</a><a href="#quiz">顧問測驗</a>
+    </div>
+    <a href="#join" class="btn btn-primary btn-sm magnetic">加入我們 →</a>
+  </div>
+</nav>
+
+<!-- ===== Hero ===== -->
+<section id="hero" class="hero">
+  <canvas id="net"></canvas>
+  <div class="wrap hero-inner">
+    <div>
+      <div class="hero-tag reveal"><span class="dot"></span> 招募中・Recruiting Now</div>
+      <h1 class="reveal d1">Think like a<br><span class="serif">Consultant.</span><br><span class="typed" id="typed"></span></h1>
+      <p class="sub reveal d2">在台大，用一年的時間，把「想得清楚、說得明白、做得出來」練成你的本能。從框架思維到真實企業專案，我們一起解決真正的商業問題。</p>
+      <div class="hero-cta reveal d3">
+        <a href="#quiz" class="btn btn-primary magnetic">測測你適不適合當顧問</a>
+        <a href="#about" class="btn btn-ghost magnetic">認識 NTU CC</a>
+      </div>
+    </div>
+    <div class="stats reveal d2">
+      <div class="stat big"><div class="st-top"><span class="st-en"><em>01</em>ALUMNI NETWORK</span><svg class="st-ic" viewBox="0 0 44 44" fill="currentColor" stroke="currentColor"><g stroke-width="1.4" fill="none"><path class="ln" d="M22 22L8 9M22 22L37 10M22 22L7 34M22 22L36 35M22 22L22 4"/></g><circle class="nd" cx="22" cy="22" r="5"/><circle cx="8" cy="9" r="3"/><circle cx="37" cy="10" r="3"/><circle cx="7" cy="34" r="3"/><circle cx="36" cy="35" r="3"/><circle cx="22" cy="4" r="2.4"/></svg></div><b class="st-num"><span class="count" data-to="500">0</span><i>+</i></b><span class="st-lab">位校友遍布顧問業<small>McKinsey · BCG · Bain · 四大 · 新創與企業策略部門</small></span></div>
+      <div class="stat "><div class="st-top"><span class="st-en"><em>02</em>YEARS</span><svg class="st-ic" viewBox="0 0 44 44" fill="none" stroke="currentColor"><circle cx="22" cy="22" r="18" stroke-width="3" opacity=".18"/><circle class="rg" cx="22" cy="22" r="18" stroke-width="3" stroke-linecap="round" pathLength="1" transform="rotate(-90 22 22)"/><path d="M22 12v10l6 4" stroke-width="2.2" stroke-linecap="round"/></svg></div><b class="st-num"><span class="count" data-to="15">0</span><i>+</i></b><span class="st-lab">年社團歷史</span></div>
+      <div class="stat "><div class="st-top"><span class="st-en"><em>03</em>WORKSHOPS</span><svg class="st-ic" viewBox="0 0 44 44" fill="currentColor"><g><rect class="sb" x="5" y="26" width="7" height="14" rx="1.5"/><rect class="sb" x="15" y="18" width="7" height="22" rx="1.5"/><rect class="sb" x="25" y="11" width="7" height="29" rx="1.5"/><rect class="sb" x="35" y="4" width="5" height="36" rx="1.5"/></g></svg></div><b class="st-num"><span class="count" data-to="30">0</span><i>+</i></b><span class="st-lab">堂專業課程與工作坊</span></div>
+      <div class="stat "><div class="st-top"><span class="st-en"><em>04</em>CLIENT PROJECTS</span><svg class="st-ic" viewBox="0 0 44 44" fill="currentColor"><rect class="cell" x="4" y="4" width="10" height="10" rx="2" style="animation-delay:0s"/><rect class="cell" x="17" y="4" width="10" height="10" rx="2" style="animation-delay:1.1s"/><rect class="cell" x="30" y="4" width="10" height="10" rx="2" style="animation-delay:0.5s"/><rect class="cell" x="4" y="17" width="10" height="10" rx="2" style="animation-delay:1.6s"/><rect class="cell" x="17" y="17" width="10" height="10" rx="2" style="animation-delay:0.3s"/><rect class="cell" x="30" y="17" width="10" height="10" rx="2" style="animation-delay:2s"/><rect class="cell" x="4" y="30" width="10" height="10" rx="2" style="animation-delay:0.8s"/><rect class="cell" x="17" y="30" width="10" height="10" rx="2" style="animation-delay:1.3s"/><rect class="cell" x="30" y="30" width="10" height="10" rx="2" style="animation-delay:2.4s"/></svg></div><b class="st-num"><span class="count" data-to="12">0</span><i>+</i></b><span class="st-lab">家合作企業專案</span></div>
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</section>
+
+<div class="marquee"><div class="marquee-track" id="marq"></div></div>
+
+<!-- ===== 社團特色 ===== -->
+<section id="about">
+<svg class="cc-big" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-width="7"><g class="spin"><path class="a1" pathLength="1" d="M50.8 68.8A20 20 0 1 1 42 44.7" stroke="#24507F"/><path class="a2" pathLength="1" d="M51.1 29.8A18 18 0 1 1 59 51.6" stroke="#5DA7D3"/><path class="x" d="M43 41L55 55M55 41L43 55" stroke="#6B6B6B" stroke-width="5.6"/></g></svg>
+  <div class="wrap">
+    <span class="eyebrow reveal">Why NTU CC</span>
+    <h2 class="title reveal d1">不只是社團，<br>是你的<em>第一份顧問訓練</em></h2>
+    <p class="lead reveal d2">我們相信，好的顧問不是天生的，而是在一次次「拆問題、找證據、做簡報、被挑戰」中練出來的。</p>
+    <div class="features">
+      <div class="card tilt reveal d1"><span class="num">01</span><div class="ico"><svg viewBox="0 0 40 40" fill="none"><rect class="ic-grow" x="7" y="25" width="6" height="9" rx="1.5" fill="#fff" opacity=".9"/><rect class="ic-grow" style="animation-delay:.2s" x="17" y="19" width="6" height="15" rx="1.5" fill="#fff" opacity=".9"/><rect class="ic-grow" style="animation-delay:.4s" x="27" y="12" width="6" height="22" rx="1.5" fill="#C9A45C"/><path class="ic-draw" d="M6 20 L15 14 L22 16 L33 6" stroke="#7CC0E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>系統化課程</h3><p>從結構化思考、商業分析到簡報溝通，循序漸進的完整訓練地圖。</p></div>
+      <div class="card tilt reveal d2"><span class="num">02</span><div class="ico"><svg viewBox="0 0 40 40" fill="none"><rect x="9" y="6" width="22" height="28" rx="2" stroke="#fff" stroke-width="2"/><path d="M5 34h30" stroke="#fff" stroke-width="2" stroke-linecap="round"/><rect class="ic-win" style="animation-delay:0s" x="13" y="10" width="4" height="3" rx=".6" fill="#C9A45C"/><rect class="ic-win" style="animation-delay:0.6s" x="23" y="10" width="4" height="3" rx=".6" fill="#C9A45C"/><rect class="ic-win" style="animation-delay:1.2s" x="13" y="15.5" width="4" height="3" rx=".6" fill="#C9A45C"/><rect class="ic-win" style="animation-delay:0.3s" x="23" y="15.5" width="4" height="3" rx=".6" fill="#C9A45C"/><rect class="ic-win" style="animation-delay:0.9s" x="13" y="21" width="4" height="3" rx=".6" fill="#C9A45C"/><rect class="ic-win" style="animation-delay:1.5s" x="23" y="21" width="4" height="3" rx=".6" fill="#C9A45C"/><rect x="17.5" y="27" width="5" height="7" fill="#fff" opacity=".85"/></svg></div><h3>真實企業專案</h3><p>與企業合作，面對真實的商業問題，產出能被採用的建議。</p></div>
+      <div class="card tilt reveal d3"><span class="num">03</span><div class="ico"><svg viewBox="0 0 40 40" fill="none"><g stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3" class="ic-flow"><path d="M20 20L8 9M20 20L32 9M20 20L8 31M20 20L32 31"/></g><circle class="ic-ping" cx="20" cy="20" r="5" stroke="#C9A45C" stroke-width="1.5"/><circle cx="20" cy="20" r="5" fill="#C9A45C"/><circle cx="8" cy="9" r="3.2" fill="#fff"/><circle cx="32" cy="9" r="3.2" fill="#fff"/><circle cx="8" cy="31" r="3.2" fill="#fff"/><circle cx="32" cy="31" r="3.2" fill="#7CC0E8"/></svg></div><h3>業師與校友網絡</h3><p>來自顧問公司與產業界的學長姐，提供 mentoring 與職涯建議。</p></div>
+      <div class="card tilt reveal d4"><span class="num">04</span><div class="ico"><svg viewBox="0 0 40 40" fill="none"><g class="ic-spin"><circle cx="20" cy="14" r="9" stroke="#fff" stroke-width="1.8" fill="rgba(255,255,255,.08)"/><circle cx="14.8" cy="23" r="9" stroke="#C9A45C" stroke-width="1.8" fill="rgba(201,164,92,.12)"/><circle cx="25.2" cy="23" r="9" stroke="#7CC0E8" stroke-width="1.8" fill="rgba(124,192,232,.12)"/></g><circle class="ic-pulse" cx="20" cy="20" r="2.6" fill="#fff"/></svg></div><h3>跨領域團隊</h3><p>商管、工程、法律、醫學…不同背景的夥伴，激盪出更完整的解方。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 學習目標 ===== -->
+<section id="goals" class="dark">
+  <div class="wrap">
+    <span class="eyebrow reveal" style="color:var(--gold)">Learning Goals</span>
+    <h2 class="title reveal d1">一年後，你會<em>不一樣</em></h2>
+    <p class="lead reveal d2">我們以「顧問核心能力」為主軸設計所有活動，每一項都能直接帶進職場。</p>
+    <div class="goals-grid">
+      <div id="skills">
+        <div class="skill reveal"><div class="skill-top"><b>結構化思考 Structured Thinking</b><span data-p="95">0%</span></div><div class="bar"><i></i></div><small>用 MECE 與議題樹，把模糊的問題拆成可回答的小問題</small></div>
+        <div class="skill reveal d1"><div class="skill-top"><b>商業分析 Business Analysis</b><span data-p="88">0%</span></div><div class="bar"><i></i></div><small>產業研究、財務分析、市場估算，用數據支撐觀點</small></div>
+        <div class="skill reveal d2"><div class="skill-top"><b>簡報與溝通 Storytelling</b><span data-p="92">0%</span></div><div class="bar"><i></i></div><small>金字塔原理寫出「一頁就懂」的投影片，自信面對提問</small></div>
+        <div class="skill reveal d3"><div class="skill-top"><b>團隊協作 Teamwork</b><span data-p="85">0%</span></div><div class="bar"><i></i></div><small>在時程壓力下分工、整合、互相挑戰並交付成果</small></div>
+        <div class="skill reveal d4"><div class="skill-top"><b>職涯準備 Career Readiness</b><span data-p="90">0%</span></div><div class="bar"><i></i></div><small>Case Interview 實戰演練、履歷健檢、業界交流</small></div>
+      </div>
+      <div class="orbit reveal d2">
+        <div class="ring r1">
+          <div class="planet" style="top:-14px;left:50%;transform:translateX(-50%)">Problem Solving</div>
+          <div class="planet" style="bottom:-14px;left:50%;transform:translateX(-50%)">Insight</div>
+          <div class="planet" style="top:50%;left:-30px">Data</div>
+          <div class="planet" style="top:50%;right:-40px">Impact</div>
+        </div>
+        <div class="ring r2">
+          <div class="planet" style="top:8%;left:4%">MECE</div>
+          <div class="planet" style="bottom:8%;right:0">Pyramid</div>
+        </div>
+        <div class="core"><div><small>CORE</small><b>Consultant<br>Mindset</b></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 方法論 ===== -->
+<section id="method">
+  <div class="wrap">
+    <span class="eyebrow reveal">Methodology</span>
+    <h2 class="title reveal d1">顧問的<em>思考工具箱</em></h2>
+    <p class="lead reveal d2">點選下方方法，看看顧問是怎麼思考的 —— 右側都可以互動喔。</p>
+    <div class="method-tabs reveal d2" id="mtabs"></div>
+    <div class="method-panel reveal d3" id="mpanel"></div>
+  </div>
+</section>
+
+<!-- ===== 課程 ===== -->
+<section id="course">
+  <div class="wrap">
+    <span class="eyebrow reveal">Curriculum</span>
+    <h2 class="title reveal d1">一學年的<em>成長路徑</em></h2>
+    <p class="lead reveal d2">四個階段，從打底到實戰。點開每個階段看詳細課程。</p>
+    <div class="timeline" id="timeline"><div class="fill" id="tlfill"></div></div>
+  </div>
+</section>
+
+<!-- ===== 專案 ===== -->
+<section id="project">
+  <div class="wrap">
+    <span class="eyebrow reveal">Projects</span>
+    <h2 class="title reveal d1">真問題、真客戶、<em>真影響</em></h2>
+    <p class="lead reveal d2">下學期社員分組與企業合作，以 8–10 週完整走過一次顧問專案流程。</p>
+    <div class="proj-flow">
+      <div class="step reveal"><div class="circ"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="8.5"/><circle class="ic-ping" cx="20" cy="20" r="3.5" stroke="var(--crimson)"/><circle cx="20" cy="20" r="3.5" fill="var(--crimson)" stroke="none"/></svg></div><h4>問題定義</h4><p>與客戶釐清目標與範疇</p></div>
+      <div class="step reveal d1"><div class="circ"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="ic-draw" d="M20 9 V14 M20 14 H10 V20 M20 14 H30 V20 M10 24 V28 H6 V32 M10 28 H14 V32 M30 24 V28 H26 V32 M30 28 H34 V32"/><circle cx="20" cy="7" r="3" fill="var(--crimson)" stroke="none"/><circle cx="10" cy="22" r="2.4" fill="currentColor" stroke="none"/><circle cx="30" cy="22" r="2.4" fill="currentColor" stroke="none"/></svg></div><h4>拆解假設</h4><p>建議題樹、排優先序</p></div>
+      <div class="step reveal d2"><div class="circ"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 34H33"/><rect x="9" y="24" width="5" height="10" fill="currentColor" stroke="none" opacity=".35"/><rect x="17.5" y="18" width="5" height="16" fill="currentColor" stroke="none" opacity=".35"/><rect x="26" y="12" width="5" height="22" fill="var(--crimson)" stroke="none" opacity=".8"/><g class="ic-scan"><circle cx="20" cy="15" r="6.5" fill="rgba(255,255,255,.6)"/><path d="M24.6 19.6 L29 24"/></g></svg></div><h4>研究分析</h4><p>訪談、問卷、數據驗證</p></div>
+      <div class="step reveal d3"><div class="circ"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="ic-bulb" d="M20 9a8 8 0 0 0-4.5 14.6V27h9v-3.4A8 8 0 0 0 20 9z"/><path d="M16.5 31h7M18 34.5h4"/><g class="ic-ray" stroke="var(--crimson)"><path d="M20 2.5v2.5M8.5 7.5l1.8 1.8M31.5 7.5l-1.8 1.8M4.5 17h2.5M33 17h2.5"/></g></svg></div><h4>形成建議</h4><p>收斂洞見、設計方案</p></div>
+      <div class="step reveal d4"><div class="circ"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="30" height="19" rx="2"/><path d="M20 26v6M14 35l6-4 6 4M3 7h34"/><path class="ic-draw" d="M10 21 L15.5 16 L20.5 18.5 L29 11.5" stroke="var(--crimson)" stroke-width="2.2"/></svg></div><h4>提案簡報</h4><p>向客戶高層正式報告</p></div>
+    </div>
+    <div class="flip-grid">
+      <div class="flip reveal d1"><div class="flip-in">
+        <div class="face front" style="background:linear-gradient(160deg,var(--navy),#1f4a85)"><span class="tag">STRATEGY</span><span class="big">01</span><h3>新市場進入策略</h3><small>消費品牌｜東南亞市場評估</small></div>
+        <div class="face back"><h4>CASE BRIEF</h4><p>評估品牌進入東南亞三國的優先順序，從市場規模、競爭態勢、通路成熟度建立評分模型。</p><h4>DELIVERABLE</h4><p>市場優先序矩陣＋18 個月進入路徑圖</p><div class="kpi"><div><b>3</b><span>國家</span></div><div><b>40+</b><span>訪談</span></div><div><b>10</b><span>週</span></div></div></div>
+      </div></div>
+      <div class="flip reveal d2"><div class="flip-in">
+        <div class="face front" style="background:linear-gradient(160deg,var(--crimson),#1B3F68)"><span class="tag">OPERATIONS</span><span class="big">02</span><h3>門市營運效率優化</h3><small>連鎖零售｜流程與人力配置</small></div>
+        <div class="face back"><h4>CASE BRIEF</h4><p>分析尖離峰客流與排班資料，找出人力錯配與流程瓶頸，提出排班與動線改善方案。</p><h4>DELIVERABLE</h4><p>排班模型＋門市動線改善建議</p><div class="kpi"><div><b>12</b><span>門市</span></div><div><b>6</b><span>月資料</span></div><div><b>8</b><span>週</span></div></div></div>
+      </div></div>
+      <div class="flip reveal d3"><div class="flip-in">
+        <div class="face front" style="background:linear-gradient(160deg,#6b5323,var(--gold))"><span class="tag">DIGITAL</span><span class="big">03</span><h3>數位轉型與會員經營</h3><small>金融服務｜年輕客群經營</small></div>
+        <div class="face back"><h4>CASE BRIEF</h4><p>研究 Z 世代的金融使用行為，設計 App 會員分層與互動機制，提升活躍度與黏著度。</p><h4>DELIVERABLE</h4><p>客群 Persona＋會員旅程與功能藍圖</p><div class="kpi"><div><b>500+</b><span>問卷</span></div><div><b>4</b><span>Persona</span></div><div><b>10</b><span>週</span></div></div></div>
+      </div></div>
+    </div>
+    <p class="note">＊滑鼠移上卡片（手機點擊）可翻面看專案細節｜以上為示意案例，可替換為社團實際合作專案</p>
+  </div>
+</section>
+
+<!-- ===== 估算挑戰 ===== -->
+<section id="sizing" class="dark">
+  <div class="wrap">
+    <span class="eyebrow reveal" style="color:var(--gold)">Mini Case Challenge</span>
+    <h2 class="title reveal d1">60 秒估算挑戰：<br>台灣一年賣出幾杯<em>手搖飲</em>？</h2>
+    <p class="lead reveal d2">這是 Case Interview 常見的「市場規模估算」題。拖動你的假設，看看答案怎麼變。</p>
+    <div class="sizing-box">
+      <div class="reveal d1">
+        <div class="slider-row"><label>台灣人口（萬人）<b id="v-pop">2,340</b></label><input type="range" id="s-pop" min="2000" max="2500" step="10" value="2340"></div>
+        <div class="slider-row"><label>會喝手搖飲的比例<b id="v-rate">70%</b></label><input type="range" id="s-rate" min="10" max="100" step="5" value="70"></div>
+        <div class="slider-row"><label>每人每週平均杯數<b id="v-cup">1.5</b></label><input type="range" id="s-cup" min="0.5" max="7" step="0.5" value="1.5"></div>
+        <div class="slider-row"><label>一年週數<b id="v-wk">52</b></label><input type="range" id="s-wk" min="40" max="52" step="1" value="52"></div>
+      </div>
+      <div class="equation reveal d2">
+        <div class="eq-line"><b id="e1">2,340萬</b> × <b id="e2">70%</b> × <b id="e3">1.5杯</b> × <b id="e4">52週</b></div>
+        <div class="result" id="res">0</div>
+        <div class="unit">億杯 / 年</div>
+        <div class="tip" id="tip">顧問不追求「標準答案」，而是讓每個假設都說得出理由。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 測驗 ===== -->
+<section id="quiz">
+  <div class="wrap">
+    <div style="text-align:center">
+      <span class="eyebrow reveal">Consultant Fit Test</span>
+      <h2 class="title reveal d1">你是當<em>顧問</em>的料嗎？</h2>
+      <p class="lead reveal d2" style="margin:auto">8 個情境題，測出你的顧問人格與五大能力雷達圖。</p>
+    </div>
+    <div class="quiz-shell reveal d2">
+      <div class="quiz-head"><b>NTU CC · FIT TEST</b><div class="qbar"><i id="qbar"></i></div><span id="qcount">0 / 8</span></div>
+      <div class="quiz-body" id="qbody"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 加入 ===== -->
+<section id="join" class="dark">
+<svg class="cc-big" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-width="7"><g class="spin"><path class="a1" pathLength="1" d="M50.8 68.8A20 20 0 1 1 42 44.7" stroke="#FFFFFF"/><path class="a2" pathLength="1" d="M51.1 29.8A18 18 0 1 1 59 51.6" stroke="#8FCBF0"/><path class="x" d="M43 41L55 55M55 41L43 55" stroke="#FFFFFF" stroke-width="5.6"/></g></svg>
+  <div class="wrap">
+    <span class="eyebrow reveal">Join Us</span>
+    <h2 class="title reveal d1">下一個解決問題的人，<br>就是你。</h2>
+    <div class="join-grid">
+      <div>
+        <p class="big-quote reveal d1">“The best way to predict the future is to structure it.”</p>
+        <div class="join-steps">
+          <div class="js reveal d1"><b>01</b><div><h4>線上報名</h4><p>填寫報名表與簡短自我介紹</p></div></div>
+          <div class="js reveal d2"><b>02</b><div><h4>說明會 & Coffee Chat</h4><p>認識幹部與學長姐，了解社團日常</p></div></div>
+          <div class="js reveal d3"><b>03</b><div><h4>小組面試</h4><p>輕量 case 討論，重點是思考過程不是答案</p></div></div>
+          <div class="js reveal d4"><b>04</b><div><h4>正式入社</h4><p>開啟你的顧問訓練之旅</p></div></div>
+        </div>
+        <div style="margin-top:34px" class="reveal"><a href="#" class="btn magnetic" style="background:#fff;color:var(--crimson)">立即報名 →</a></div>
+      </div>
+      <div class="faq reveal d2" id="faq"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logo"><div class="logo-mark"><svg class="cc-mark " viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-width="7"><path class="a1" pathLength="1" d="M50.8 68.8A20 20 0 1 1 42 44.7" stroke="#24507F"/><path class="a2" pathLength="1" d="M51.1 29.8A18 18 0 1 1 59 51.6" stroke="#5DA7D3"/><path class="x" d="M43 41L55 55M55 41L43 55" stroke="#6B6B6B" stroke-width="5.6"/></svg></div><div>NTU Consulting Club<small>台大管理顧問社</small></div></div>
+    <div>© 2026 NTU Consulting Club. All rights reserved.</div>
+    <div class="soc"><a href="#">IG</a><a href="#">FB</a><a href="#">in</a><a href="#">@</a></div>
+  </div>
+</footer>
+
+<script>
+/* ---------- 共用 ---------- */
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+
+/* 進度條、導覽列、游標光暈 */
+addEventListener('scroll',()=>{
+  const h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight);
+  $('#progress').style.width=p*100+'%';
+  $('#nav').classList.toggle('scrolled',h.scrollTop>40);
+  let cur='';$$('section[id]').forEach(s=>{if(s.getBoundingClientRect().top<200)cur=s.id});
+  $$('.menu a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+  // 時間軸填色
+  const tl=$('#timeline'),r=tl.getBoundingClientRect();
+  const prog=Math.min(1,Math.max(0,(innerHeight*.6-r.top)/r.height));
+  $('#tlfill').style.height=prog*100+'%';
+});
+addEventListener('mousemove',e=>{$('#glow').style.left=e.clientX+'px';$('#glow').style.top=e.clientY+'px'});
+
+/* 進場動畫 */
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  e.target.classList.add('in');
+  e.target.querySelectorAll?.('.count').forEach(countUp);
+  if(e.target.classList.contains('skill'))fillSkill(e.target);
+  io.unobserve(e.target);
+}),{threshold:.15});
+function observe(){ $$('.reveal:not(.in)').forEach(el=>io.observe(el)) }
+
+/* 數字跳動 */
+function countUp(el){
+  const to=+el.dataset.to,t0=performance.now(),dur=1800;
+  (function f(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e);if(k<1)requestAnimationFrame(f)})(t0);
+}
+function fillSkill(s){
+  const sp=s.querySelector('span'),p=+sp.dataset.p;s.querySelector('.bar i').style.width=p+'%';
+  const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1600);sp.textContent=Math.round(p*(1-Math.pow(1-k,3)))+'%';if(k<1)requestAnimationFrame(f)})(t0);
+}
+
+/* 打字效果 */
+const words=['Solve real problems.','Structure the chaos.','Lead with insight.','解決真正的問題。'];
+let wi=0,ci=0,del=false;
+(function type(){
+  const w=words[wi],el=$('#typed');
+  el.textContent=w.slice(0,ci);
+  if(!del&&ci<w.length){ci++;setTimeout(type,70)}
+  else if(!del){del=true;setTimeout(type,1800)}
+  else if(ci>0){ci--;setTimeout(type,35)}
+  else{del=false;wi=(wi+1)%words.length;setTimeout(type,300)}
+})();
+
+/* 跑馬燈 */
+const mq=['Structured Thinking','MECE','Issue Tree','Hypothesis-Driven','Pyramid Principle','80/20','Case Interview','Storytelling','Market Sizing','Business Impact'];
+$('#marq').innerHTML=[...mq,...mq].map((t,i)=>`<span class="${i%2?'s':''}">${t}</span><span>✦</span>`).join('');
+
+/* Hero 網絡動畫（滑鼠互動） */
+(function(){
+  const c=$('#net'),x=c.getContext('2d');let W,H,pts=[],m={x:-999,y:-999};
+  function rs(){W=c.width=c.offsetWidth*devicePixelRatio;H=c.height=c.offsetHeight*devicePixelRatio;
+    const n=Math.min(110,Math.floor(W*H/(16000*devicePixelRatio*devicePixelRatio)));
+    pts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4*devicePixelRatio,vy:(Math.random()-.5)*.4*devicePixelRatio,r:(Math.random()*1.8+.6)*devicePixelRatio,g:Math.random()<.12}))}
+  rs();addEventListener('resize',rs);
+  c.parentElement.addEventListener('mousemove',e=>{const b=c.getBoundingClientRect();m.x=(e.clientX-b.left)*devicePixelRatio;m.y=(e.clientY-b.top)*devicePixelRatio});
+  c.parentElement.addEventListener('mouseleave',()=>{m.x=m.y=-999});
+  const D=140*devicePixelRatio;
+  (function draw(){
+    x.clearRect(0,0,W,H);
+    for(const p of pts){
+      p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+      const dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy);
+      if(d<180*devicePixelRatio){p.x+=dx/d*1.2;p.y+=dy/d*1.2}
+    }
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+      const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<D){x.strokeStyle=`rgba(201,164,92,${(1-d/D)*.28})`;x.lineWidth=devicePixelRatio*.8;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}
+    }
+    for(const p of pts){x.fillStyle=p.g?'#5AA7D6':'rgba(255,255,255,.75)';x.beginPath();x.arc(p.x,p.y,p.g?p.r*1.8:p.r,0,7);x.fill()}
+    requestAnimationFrame(draw);
+  })();
+})();
+
+/* 卡片 3D 傾斜 + 光暈 */
+$$('.tilt').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+    card.style.transform=`perspective(800px) rotateY(${(px-.5)*10}deg) rotateX(${(.5-py)*10}deg) translateY(-6px)`;
+    card.style.setProperty('--mx',px*100+'%');card.style.setProperty('--my',py*100+'%');
+  });
+  card.addEventListener('mouseleave',()=>card.style.transform='');
+});
+/* 磁吸按鈕 */
+$$('.magnetic').forEach(b=>{
+  b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});
+  b.addEventListener('mouseleave',()=>b.style.transform='');
+});
+/* 手機點擊翻牌 */
+$$('.flip').forEach(f=>f.addEventListener('click',()=>f.classList.toggle('on')));
+
+/* ---------- 方法論 ---------- */
+const methods=[
+ {k:'issue',t:'議題樹',en:'Issue Tree',d:'把一個大問題，層層拆解成可以分頭驗證的子問題。顧問接到案子的第一步，幾乎都是畫出這棵樹。',
+  pts:['從「核心問題」出發，往下拆成驅動因子','每一層都要符合 MECE 原則','找出最可能的分支，優先投入資源'],viz:'tree'},
+ {k:'mece',t:'MECE 原則',en:'Mutually Exclusive, Collectively Exhaustive',d:'「彼此獨立、完全窮盡」—— 分類不重疊、不遺漏，是所有結構化思考的基礎。',
+  pts:['不重疊：每個項目只屬於一類','不遺漏：所有可能都被涵蓋','常見切法：內/外部、量/價、流程階段'],viz:'mece'},
+ {k:'hypo',t:'假設驅動',en:'Hypothesis-Driven',d:'先大膽提出最可能的答案，再用數據小心驗證或推翻。比「把所有資料看完再說」快得多。',
+  pts:['Day 1 就有初步答案','用分析去「證明或推翻」假設','持續迭代，直到結論站得住腳'],viz:'loop'},
+ {k:'pyr',t:'金字塔原理',en:'Pyramid Principle',d:'結論先行、以上統下、歸類分組、邏輯遞進。讓高階主管 30 秒內抓到你的重點。',
+  pts:['先講結論，再講理由','每個論點都由下層證據支撐','同層論點彼此 MECE'],viz:'pyr'},
+ {k:'pareto',t:'80/20 法則',en:'Pareto Principle',d:'80% 的結果往往來自 20% 的原因。顧問的時間有限，必須聚焦在最有影響力的地方。',
+  pts:['找出影響最大的少數因子','不追求完美，追求「夠好且及時」','用於排優先序與資源配置'],viz:'pareto'}
+];
+function vizHTML(v){
+  if(v==='tree')return `<div class="viz-hint">點擊紅框節點展開下一層</div>
+   <div class="tree"><div class="tree-col"><div class="node root">手搖飲店<br>獲利下滑？</div></div>
+   <div class="tree-col"><div class="node l2" data-g="rev">營收下降</div><div class="node l2" data-g="cost">成本上升</div></div>
+   <div class="tree-col">
+     <div class="node l3" data-g="rev">來客數 ↓</div><div class="node l3" data-g="rev">客單價 ↓</div>
+     <div class="node l3" data-g="cost">原物料 ↑</div><div class="node l3" data-g="cost">人力 ↑</div><div class="node l3" data-g="cost">租金 ↑</div>
+   </div></div>`;
+  if(v==='mece')return `<div class="viz-hint">範例：如何分類「顧客」？</div>
+   <div class="mece"><div style="background:var(--navy)">新客・高消費</div><div style="background:var(--navy-2)">新客・低消費</div><div style="background:var(--crimson)">舊客・高消費</div><div style="background:#234F7E">舊客・低消費</div></div>
+   <p style="font-size:13px;color:var(--muted);margin-top:14px">2×2 矩陣：每位顧客剛好落在一格，不重複也不遺漏</p>`;
+  if(v==='loop')return `<div class="viz-hint">自動播放：假設驗證循環</div>
+   <div class="loop"><div>提出假設<br><small>「來客數下降是因為新競品開幕」</small></div><div>設計分析<br><small>比對競品開幕前後的來客數</small></div><div>蒐集數據<br><small>POS 資料＋商圈訪談</small></div><div>驗證／修正<br><small>假設成立 → 深挖；不成立 → 換下一個</small></div></div>`;
+  if(v==='pyr')return `<div class="viz-hint">滑過每一層看看</div>
+   <div class="pyr"><div style="background:var(--crimson);width:46%">結論：應優先展店台中</div>
+   <div style="background:var(--navy);width:72%">市場夠大 ｜ 競爭較少 ｜ 物流可支援</div>
+   <div style="background:var(--navy-2);width:98%;font-weight:400;font-size:13px">人口數據・消費調查 ｜ 競品分布圖 ｜ 倉儲成本試算</div></div>`;
+  if(v==='pareto')return `<div class="viz-hint">各品項營收貢獻（示意）</div><svg viewBox="0 0 400 220" id="pareto" style="width:100%"></svg>`;
+}
+function renderMethod(i){
+  const m=methods[i];
+  $$('.tab').forEach((t,j)=>t.classList.toggle('on',i===j));
+  $('#mpanel').innerHTML=`<div class="fade-swap"><span class="en">${m.en}</span><h3>${m.t}</h3><p>${m.d}</p><ul>${m.pts.map(p=>`<li>${p}</li>`).join('')}</ul></div><div class="viz fade-swap">${vizHTML(m.viz)}</div>`;
+  if(m.viz==='tree')$$('#mpanel .node.l2').forEach(n=>n.onclick=()=>{n.classList.toggle('hot');$$(`#mpanel .node.l3[data-g="${n.dataset.g}"]`).forEach((l,k)=>setTimeout(()=>l.classList.toggle('show'),k*120))});
+  if(m.viz==='loop'){let s=0;const ds=$$('#mpanel .loop div');clearInterval(window._lp);window._lp=setInterval(()=>{if(!document.body.contains(ds[0]))return clearInterval(window._lp);ds.forEach((d,j)=>d.classList.toggle('active',j===s));s=(s+1)%4},1100)}
+  if(m.viz==='pareto')drawPareto();
+}
+function drawPareto(){
+  const v=[42,21,12,8,6,4,3,2,1,1],svg=$('#pareto');let cum=0,line='',bars='';
+  v.forEach((n,i)=>{const x=20+i*37,h=n*3.6;cum+=n;
+    bars+=`<rect x="${x}" y="190" width="28" height="0" rx="4" fill="${i<2?'#2E6399':'#0A1F3C'}" opacity="${i<2?1:.35}"><animate attributeName="height" to="${h}" dur=".8s" begin="${i*.08}s" fill="freeze"/><animate attributeName="y" to="${190-h}" dur=".8s" begin="${i*.08}s" fill="freeze"/></rect>`;
+    line+=`${i?'L':'M'}${x+14},${190-cum*1.7}`});
+  svg.innerHTML=`${bars}<path d="${line}" fill="none" stroke="#C9A45C" stroke-width="2.5" stroke-dasharray="600" stroke-dashoffset="600"><animate attributeName="stroke-dashoffset" to="0" dur="1.6s" begin=".6s" fill="freeze"/></path>
+  <line x1="20" y1="54" x2="390" y2="54" stroke="#2E6399" stroke-dasharray="4 4" opacity=".5"/><text x="300" y="48" font-size="12" fill="#2E6399">80% 累計</text>
+  <text x="20" y="210" font-size="11" fill="#6B7486">前 20% 品項貢獻約 63% 營收 →</text>`;
+}
+$('#mtabs').innerHTML=methods.map((m,i)=>`<button class="tab" data-i="${i}">${m.t}</button>`).join('');
+$$('.tab').forEach(t=>t.onclick=()=>renderMethod(+t.dataset.i));renderMethod(0);
+
+/* ---------- 課程時間軸 ---------- */
+const course=[
+ {ph:'PHASE 1 · 9–10月',t:'思維基礎 Foundation',d:'建立顧問的核心思考框架與工具。',items:['結構化思考與 MECE','議題樹與假設驅動','商業常用框架：3C、4P、五力、價值鏈','Excel 商業分析入門'],tags:['Workshop','小組練習']},
+ {ph:'PHASE 2 · 11–12月',t:'分析實作 Analytics',d:'學會用數據與研究支撐每一個論點。',items:['產業研究與資料蒐集','市場規模估算 Market Sizing','財務報表與商業模式分析','訪談與問卷設計'],tags:['Case Study','業師講座']},
+ {ph:'PHASE 3 · 2–3月',t:'溝通表達 Storytelling',d:'把分析變成能說服高層的故事。',items:['金字塔原理與 Storyline','顧問級投影片設計','簡報演練與 Q&A 應對','Case Interview 模擬面試'],tags:['簡報競賽','Mock Interview']},
+ {ph:'PHASE 4 · 3–6月',t:'企業實戰 Real Project',d:'分組與企業合作，完成一個完整顧問專案。',items:['客戶 Kick-off 與範疇定義','期中檢核與業師指導','最終提案 Final Presentation','成果發表與校友交流'],tags:['企業專案','成果發表']}
+];
+$('#timeline').insertAdjacentHTML('beforeend',course.map((c,i)=>`<div class="tl"><div class="pin">0${i+1}</div><div class="box reveal"><span class="phase">${c.ph}</span><h3>${c.t}</h3><p>${c.d}</p>${c.tags.map(t=>`<span class="chip">${t}</span>`).join('')}<div class="more"><ul>${c.items.map(x=>`<li>${x}</li>`).join('')}</ul></div><span class="toggle">查看課程內容 ＋</span></div></div>`).join(''));
+$$('.tl .box').forEach(b=>b.onclick=()=>{b.classList.toggle('open');b.querySelector('.toggle').textContent=b.classList.contains('open')?'收合 －':'查看課程內容 ＋'});
+
+/* ---------- 估算挑戰 ---------- */
+function calc(){
+  const pop=+$('#s-pop').value,rate=+$('#s-rate').value,cup=+$('#s-cup').value,wk=+$('#s-wk').value;
+  $('#v-pop').textContent=pop.toLocaleString();$('#v-rate').textContent=rate+'%';$('#v-cup').textContent=cup;$('#v-wk').textContent=wk;
+  $('#e1').textContent=pop.toLocaleString()+'萬';$('#e2').textContent=rate+'%';$('#e3').textContent=cup+'杯';$('#e4').textContent=wk+'週';
+  const r=pop*1e4*rate/100*cup*wk/1e8;$('#res').textContent=r.toFixed(1);
+  $('#tip').textContent= cup>=5?'每週 5 杯以上？這個假設可能需要更多證據支撐喔。'
+    : rate<=30?'只有三成人喝手搖飲？想想看身邊的同學朋友。'
+    : '顧問不追求「標準答案」，而是讓每個假設都說得出理由。';
+}
+$$('#sizing input').forEach(s=>s.oninput=calc);calc();
+
+/* ---------- 顧問測驗 ---------- */
+const DIM=['結構思考','數據分析','溝通表達','商業敏銳','團隊抗壓'];
+const Q=[
+ {q:'朋友問你：「我該不該轉系？」你的第一個反應是？',o:[['先問他轉系的目標、限制，再一起拆解選項',[3,1,1,1,0]],['幫他查兩個系的修課、出路與薪資數據',[1,3,0,1,0]],['聽他說完，幫他把想法講清楚、整理成重點',[1,0,3,0,1]],['分享你認識的學長姐經驗，讓他自己判斷',[0,0,1,1,2]]]},
+ {q:'分組報告前一晚，組員突然說他那部分做不完。你會？',o:[['冷靜重排優先順序，先確保核心論點完整',[2,0,0,1,3]],['直接接手，熬夜把它做完',[0,1,0,0,2]],['召集大家快速開會，重新分工',[1,0,2,0,3]],['有點崩潰，但還是會撐過去',[0,0,0,0,1]]]},
+ {q:'走在路上看到一家排隊很長的新開店，你會想？',o:[['他一天大概賺多少？成本結構長怎樣？',[1,2,0,3,0]],['為什麼是這裡？選址策略是什麼？',[2,0,0,3,0]],['拍照發限動，看大家怎麼說',[0,0,2,1,0]],['排隊很久耶，下次再來',[0,0,0,0,0]]]},
+ {q:'面對一份 50 頁的產業報告，你通常會？',o:[['先看目錄和結論，抓出架構再挑重點讀',[3,1,1,0,0]],['直接翻到圖表與數據頁',[1,3,0,1,0]],['從頭仔細讀完，畫重點',[1,1,0,0,1]],['找有沒有人整理好的懶人包',[0,0,0,1,0]]]},
+ {q:'簡報時台下老闆突然打斷：「我不同意你的結論。」你會？',o:[['謝謝提問，請教他的考量，再用數據回應',[1,2,3,0,2]],['重新說明我的邏輯推導過程',[3,0,2,0,1]],['先承認可能沒考慮周全，會後補充分析',[0,0,1,0,2]],['腦袋一片空白…',[0,0,0,0,0]]]},
+ {q:'你最享受哪一種成就感？',o:[['把一團混亂整理得井井有條',[3,0,0,0,1]],['從數據中發現別人沒看到的洞見',[0,3,0,2,0]],['說服別人接受我的想法',[0,0,3,1,0]],['跟一群厲害的人一起完成目標',[0,0,1,0,3]]]},
+ {q:'如果要在一週內學會一個全新產業，你會怎麼做？',o:[['先畫出產業價值鏈，標出不懂的地方',[3,0,0,2,0]],['找上市公司財報和市場數據來看',[0,3,0,2,0]],['約 3 個業內人士喝咖啡聊聊',[0,0,2,3,1]],['看 YouTube 和 Podcast 快速入門',[0,0,0,1,0]]]},
+ {q:'你覺得「好的建議」最重要的是什麼？',o:[['邏輯嚴謹，經得起挑戰',[3,1,0,0,0]],['有數據證據支持',[1,3,0,0,0]],['對方聽得懂、願意買單',[0,0,3,1,0]],['真的能落地執行、創造影響',[0,0,0,3,2]]]}
+];
+const PERSONA=[
+ {n:'策略架構師',e:'The Architect',d:'你擅長把複雜問題拆解得清清楚楚，是團隊中的「骨架」。在顧問專案中，你會是那個第一天就畫出議題樹的人。',a:'下一步：多練習用數據驗證你的架構，讓邏輯更有說服力。'},
+ {n:'數據偵探',e:'The Analyst',d:'數字會說話，而你聽得懂。你習慣用證據說服人，在分析與 Excel 建模上會是團隊的王牌。',a:'下一步：練習把分析結果「翻譯」成老闆聽得懂的一句話結論。'},
+ {n:'說服型溝通者',e:'The Storyteller',d:'你天生擅長表達，能把想法包裝成打動人心的故事。站上提案台時，你就是全場焦點。',a:'下一步：用結構化思考強化你的論點，讓故事禁得起追問。'},
+ {n:'商業探險家',e:'The Explorer',d:'你對商業世界充滿好奇，總是在想「為什麼這門生意會成功」。這種商業直覺是顧問最珍貴的天賦。',a:'下一步：把你的好奇心系統化，學會用框架快速理解一個產業。'},
+ {n:'團隊推進器',e:'The Driver',d:'壓力越大你越冷靜，總能讓團隊往前推進。顧問專案時程緊湊，你會是不可或缺的穩定力量。',a:'下一步：加強分析工具的熟練度，讓你的推進力更有方向。'}
+];
+let qi=-1,ans=[];
+function renderQuiz(){
+  const body=$('#qbody');
+  $('#qbar').style.width=(Math.max(0,qi)/Q.length*100)+'%';$('#qcount').textContent=`${Math.max(0,Math.min(qi,Q.length))} / ${Q.length}`;
+  if(qi<0){body.innerHTML=`<div class="q-start fade-swap"><div class="big-ico"><svg viewBox="-50 -50 100 100" width="96" height="96"><g fill="none" stroke="rgba(10,31,60,.18)"><polygon points="0,-40 38,-12 23.5,32 -23.5,32 -38,-12"/><polygon points="0,-24 22.8,-7.4 14.1,19.4 -14.1,19.4 -22.8,-7.4"/></g><polygon fill="rgba(46,99,153,.25)" stroke="#2E6399" stroke-width="2.5" stroke-linejoin="round" points="0,-30 20,-6 18,25 -10,14 -32,-10"><animate attributeName="points" dur="4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.33;.66;1" keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1" values="0,-30 20,-6 18,25 -10,14 -32,-10;0,-14 34,-11 10,14 -20,27 -16,-5;0,-36 15,-5 21,29 -21,29 -24,-8;0,-30 20,-6 18,25 -10,14 -32,-10"/></polygon><circle r="3" fill="#C9A45C"/></svg></div><h3>顧問適性小測驗</h3><p>沒有標準答案，選最像你的直覺反應就好。<br>大約 2 分鐘，測完會得到你的顧問人格與能力雷達圖。</p><button class="btn btn-primary" id="qgo">開始測驗 →</button></div>`;$('#qgo').onclick=()=>{qi=0;ans=[];renderQuiz()};return}
+  if(qi>=Q.length)return showResult();
+  const item=Q[qi];
+  body.innerHTML=`<div class="fade-swap"><span class="q-num">QUESTION 0${qi+1}</span><div class="q-text">${item.q}</div><div class="opts">${item.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="k">${'ABCD'[j]}</span>${o[0]}</button>`).join('')}</div></div>`;
+  $$('.opt').forEach(b=>b.onclick=()=>{b.classList.add('pick');ans[qi]=item.o[+b.dataset.j][1];setTimeout(()=>{qi++;renderQuiz()},380)});
+}
+function showResult(){
+  const sc=[0,0,0,0,0];ans.forEach(a=>a.forEach((v,i)=>sc[i]+=v));
+  const maxPer=[0,0,0,0,0];Q.forEach(q=>DIM.forEach((_,i)=>maxPer[i]+=Math.max(...q.o.map(o=>o[1][i]))));
+  const pct=sc.map((s,i)=>Math.round(s/maxPer[i]*100));
+  const total=sc.reduce((a,b)=>a+b,0),totalMax=Q.reduce((a,q)=>a+Math.max(...q.o.map(o=>o[1].reduce((x,y)=>x+y,0))),0);
+  const fit=Math.min(98,Math.round(45+total/totalMax*55));
+  const top=pct.indexOf(Math.max(...pct)),P=PERSONA[top];
+  const lvl=fit>=85?'天生顧問體質！NTU CC 等你很久了':fit>=70?'潛力十足，經過訓練會非常亮眼':'顧問能力可以練！這正是 NTU CC 存在的理由';
+  $('#qbar').style.width='100%';$('#qcount').textContent=`${Q.length} / ${Q.length}`;
+  $('#qbody').innerHTML=`<div class="result-grid fade-swap"><div><span class="persona">YOUR CONSULTANT TYPE</span><div class="persona-name">${P.n}</div><span class="en serif" style="color:var(--crimson);font-style:italic">${P.e}</span>
+   <div class="fit"><b id="fitn">0</b><span>% 顧問適配度</span></div><p><b style="color:var(--navy)">${lvl}</b></p><p>${P.d}</p><div class="advice">${P.a}</div>
+   <div class="q-actions"><a href="#join" class="btn btn-primary btn-sm">加入 NTU CC 開始訓練 →</a><button class="btn btn-outline btn-sm" id="qre">重新測驗</button></div></div>
+   <div><svg id="radar" viewBox="-160 -150 320 300" style="width:100%"></svg></div></div>`;
+  const el=$('#fitn'),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1400);el.textContent=Math.round(fit*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0);
+  drawRadar(pct);$('#qre').onclick=()=>{qi=-1;renderQuiz()};
+}
+function drawRadar(pct){
+  const R=105,n=5,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[Math.cos(a)*r,Math.sin(a)*r]};
+  let g='';[.25,.5,.75,1].forEach(k=>g+=`<polygon points="${[...Array(n)].map((_,i)=>pt(i,R*k).join(',')).join(' ')}" fill="${k===1?'#F7F5F0':'none'}" stroke="rgba(10,31,60,.15)"/>`);
+  for(let i=0;i<n;i++){const[x,y]=pt(i,R);g+=`<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="rgba(10,31,60,.12)"/>`;const[lx,ly]=pt(i,R+26);g+=`<text x="${lx}" y="${ly+4}" text-anchor="middle">${DIM[i]} ${pct[i]}</text>`}
+  const zero=[...Array(n)].map((_,i)=>pt(i,0).join(',')).join(' '),full=pct.map((p,i)=>pt(i,R*Math.max(.08,p/100)).join(',')).join(' ');
+  g+=`<polygon points="${zero}" fill="rgba(46,99,153,.25)" stroke="#2E6399" stroke-width="2.5"><animate attributeName="points" to="${full}" dur="1.2s" fill="freeze" calcMode="spline" keySplines=".2 .7 .2 1"/></polygon>`;
+  pct.forEach((p,i)=>{const[x,y]=pt(i,R*Math.max(.08,p/100));g+=`<circle cx="${x}" cy="${y}" r="0" fill="#C9A45C"><animate attributeName="r" to="5" begin="1.1s" dur=".3s" fill="freeze"/></circle>`});
+  $('#radar').innerHTML=g;
+}
+renderQuiz();
+
+/* ---------- FAQ ---------- */
+const faq=[['非商管科系可以加入嗎？','當然可以！我們非常歡迎各科系同學，跨領域背景正是顧問團隊的優勢。'],['需要有相關經驗嗎？','不需要。課程從零開始設計，我們重視的是學習動機與思考潛力。'],['每週大概要花多少時間？','每週固定社課約 3 小時，專案期間依小組進度會有額外討論時間。'],['面試會考什麼？','輕量的小組 case 討論，重點在觀察你如何思考與溝通，而不是答案對錯。'],['參加社團對求職有幫助嗎？','社團課程涵蓋 Case Interview 訓練與企業專案經驗，校友網絡也能提供職涯建議與交流機會。']];
+$('#faq').innerHTML=faq.map(([q,a])=>`<div class="faq-item"><div class="faq-q">${q}</div><div class="faq-a">${a}</div></div>`).join('');
+$$('.faq-item').forEach(f=>f.querySelector('.faq-q').onclick=()=>f.classList.toggle('open'));
+
+
+/* ---------- 背景淡化裝飾層 ---------- */
+(function(){
+ const A='fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+ const P=d=>`<path class="dd" pathLength="1" d="${d}"/>`;
+ const C=(x,y,r,f)=>f?`<circle class="df" cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`:`<circle class="dd" pathLength="1" cx="${x}" cy="${y}" r="${r}"/>`;
+ const D={
+  matrix:P('M20 20H180V180H20Z')+P('M100 20V180M20 100H180')+P('M10 190H190M10 190V10')+C(60,60,6,1)+C(140,52,9,1)+C(55,140,4,1)+C(130,135,7,1),
+  tree:P('M100 20V55M100 55H45V85M100 55H155V85M45 115V140H20V170M45 140H70V170M155 115V140H130V170M155 140H180V170')+P('M75 5H125V20H75Z')+C(45,100,14)+C(155,100,14)+C(20,180,8)+C(70,180,8)+C(130,180,8)+C(180,180,8),
+  bars:P('M15 185H190M15 185V15')+P('M35 185V130H60V185M80 185V100H105V185M125 185V70H150V185')+P('M30 115L75 85L115 92L175 30M160 30H175V45'),
+  pie:C(100,100,80)+P('M100 100V20M100 100L170 140M100 100L35 145')+P('M100 100L125 24'),
+  pyramid:P('M100 15L190 180H10Z')+P('M52 100H148M76 57H124M30 142H170'),
+  funnel:P('M15 25H185L135 90H65Z')+P('M65 100H135L118 140H82Z')+P('M82 150H118L108 180H92Z'),
+  flow:C(30,100,20)+C(100,50,20)+C(100,150,20)+C(170,100,20)+P('M48 90L82 60M48 110L82 140M118 60L152 90M118 140L152 110'),
+  scatter:P('M15 185H190M15 185V15')+P('M25 170L180 40')+[[40,150],[55,165],[70,130],[90,120],[100,140],[115,95],[130,105],[145,70],[160,80],[170,50]].map(([x,y])=>C(x,y,4,1)).join(''),
+  venn:C(80,80,55)+C(125,80,55)+C(102,125,55),
+  target:C(100,100,80)+C(100,100,52)+C(100,100,24)+P('M170 30L106 94M150 30H170V50'),
+  wave:P('M5 100C35 40 65 40 95 100S155 160 195 100')+P('M5 130C35 70 65 70 95 130S155 190 195 130')
+ };
+ // [區塊, 浮水印字, 浮水印位置, 點陣聚焦點, 色塊, 小圖[種類,left%,top%,寬px,深度,旋轉,手機隱藏]]
+ const CFG=[
+  ['about','WHY CC',{right:'-4%',top:'6%'},['85%','20%'],[['var(--crimson)','-6%','55%',380],['var(--gold)','70%','-10%',320]],
+    [['matrix',84,58,230,1.2,-6],['bars',2,10,170,.7,4,1],['venn',62,4,120,1.6,0,1]]],
+  ['goals','GROWTH',{left:'-3%',bottom:'2%'},['20%','80%'],[['var(--crimson)','60%','10%',420]],
+    [['scatter',88,8,190,1,5,1],['wave',-4,62,320,.6,0]]],
+  ['method','FRAMEWORK',{left:'-6%',top:'2%'},['15%','35%'],[['var(--gold)','80%','40%',360]],
+    [['tree',86,6,200,1.1,0,1],['pyramid',-3,70,190,.8,-5],['matrix',90,78,140,1.5,8,1]]],
+  ['course','JOURNEY',{right:'-5%',bottom:'4%'},['50%','50%'],[['var(--crimson)','-8%','20%',340],['var(--navy)','85%','70%',300]],
+    [['flow',-2,24,180,1,0,1],['funnel',88,40,170,.8,-4],['target',4,82,130,1.4,0,1]]],
+  ['project','IMPACT',{left:'-4%',top:'4%'},['80%','70%'],[['var(--gold)','-5%','60%',360]],
+    [['bars',88,4,190,1,-3,1],['pie',-4,48,170,.7,0,1],['flow',86,74,160,1.3,6]]],
+  ['sizing','ESTIMATE',{right:'-6%',top:'4%'},['75%','30%'],[['var(--gold)','-6%','40%',380]],
+    [['pie',2,6,160,1,0,1],['sym:×',90,70,90,1.4,0],['sym:%',6,72,110,.8,-8,1],['sym:Σ',48,82,80,1.8,6,1],['sym:≈',80,10,70,1.2,0,1]]],
+  ['quiz','FIT ?',{left:'-2%',top:'2%'},['50%','15%'],[['var(--crimson)','75%','5%',380],['var(--navy)','-8%','60%',320]],
+    [['target',86,10,190,1.1,0,1],['venn',-2,60,190,.8,0],['scatter',88,70,150,1.5,-5,1]]],
+  ['join','JOIN US',{right:'-4%',bottom:'-4%'},['20%','20%'],[['var(--gold)','70%','10%',360]],
+    [['flow',2,70,160,1.3,0,1]]]
+ ];
+ const items=[];
+ CFG.forEach(([id,word,wpos,dot,blobs,dds])=>{
+  const sec=document.getElementById(id);if(!sec)return;
+  const deco=document.createElement('div');deco.className='bg-deco';
+  deco.innerHTML=`<div class="bg-dots" style="--dx:${dot[0]};--dy:${dot[1]}"></div>`
+   +blobs.map(([c,l,t,w],i)=>`<div class="blob" style="background:${c};left:${l};top:${t};width:${w}px;height:${w}px;animation-delay:-${i*7}s"></div>`).join('')
+   +`<div class="watermark" style="${Object.entries(wpos).map(([k,v])=>k+':'+v).join(';')}">${word}</div>`
+   +dds.map(([k,l,t,w,dp,r,hm],i)=>{
+     const sym=k.startsWith('sym:');
+     const inner=sym?`<div style="font-size:${w}px;--r:${r}deg;animation-delay:-${i*2.3}s">${k.slice(4)}</div>`
+       :`<div style="--r:${r}deg;animation-delay:-${i*2.3}s"><svg viewBox="0 0 200 200" ${A}>${D[k]}</svg></div>`;
+     return `<div class="doodle${sym?' sym drawn':''}${hm?' hide-m':''}" data-d="${dp}" style="left:${l}%;top:${t}%;${sym?'':'width:'+w+'px'}">${inner}</div>`}).join('');
+  sec.prepend(deco);
+  items.push({sec,wm:deco.querySelector('.watermark'),dds:[...deco.querySelectorAll('.doodle')],dir:wpos.left?1:-1});
+ });
+ // 進入畫面時線條「畫出來」
+ const dio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('drawn');dio.unobserve(e.target)}}),{threshold:.3});
+ items.forEach(it=>it.dds.forEach(d=>dio.observe(d)));
+ // 捲動視差 + 滑鼠視差
+ let mx=0,my=0,tx=0,ty=0;
+ addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+ (function loop(){
+  tx+=(mx-tx)*.06;ty+=(my-ty)*.06;
+  items.forEach(it=>{
+   const r=it.sec.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+   const prog=(innerHeight-r.top)/(innerHeight+r.height)-.5; // -0.5 ~ 0.5
+   it.wm.style.transform=`translateX(${prog*it.dir*-180}px)`;
+   it.dds.forEach(d=>{const k=+d.dataset.d;d.style.transform=`translate(${tx*k*-40}px,${prog*k*-120+ty*k*-30}px)`});
+  });
+  requestAnimationFrame(loop);
+ })();
+})();
+
+(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('drawn');io.unobserve(e.target)}}),{threshold:.25});document.querySelectorAll('.cc-big').forEach(el=>io.observe(el))})();
+observe();
+</script>
+</body>
+</html>
